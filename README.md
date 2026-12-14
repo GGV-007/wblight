@@ -2,6 +2,8 @@
 
 macOS 菜单栏状态灯：**WorkBuddy 干活时，你不用盯着屏幕也知道它在不在忙。**
 
+**WB Light** — a macOS menu-bar status light for WorkBuddy: green blinking W while it works, red when idle, with your points balance in the menu bar. Single-file Objective-C, zero dependencies, MIT licensed.
+
 ## 灯语
 
 - **忙**：菜单栏绿色加粗 `W`，闪烁；面板显示「当前任务：xxx · 工作中 · 已忙 X 分 X 秒」
@@ -34,7 +36,7 @@ macOS 菜单栏状态灯：**WorkBuddy 干活时，你不用盯着屏幕也知�
 
 ## 安装
 
-1. 从 [Releases](../../releases) 下载 zip，解压，把 `WB小灯.app` 拖进「应用程序」
+1. 用仓库 `发布版/` 里的 `WB小灯.app`，或按下面「编译」一节自己编译打包；把 app 拖进「应用程序」
 2. **首次打开**：未做 Apple 公证，先右键 → 打开（详见包内 `首次打开必读.txt`）
 3. 运行依赖：本机已使用 WorkBuddy（有 `~/.workbuddy/` 目录）；查积分余额需能访问 codebuddy.cn
 
@@ -92,3 +94,17 @@ macOS 自带 clang 即可，零第三方依赖。通用二进制（arm64 + x86_6
 - `开发文档-WB小灯.md`：完整开发文档（判定原理、踩坑记录、65 项自测、内嵌源码）
 - `首次打开必读.txt`：给非技术用户的安装说明
 - `发布版/`：打包产物（`WB小灯.app` + `_历史版本归档/`）
+
+## 隐私
+
+- 忙闲判定只读本机 WorkBuddy 会话日志，不上传任何数据
+- 积分余额通过 `codebuddy.cn` 官方账单接口查询，复用本机已有登录态，灯本身不保存 token
+- 本仓库不含任何账号、token 或个人数据；提 Issue 时也请勿贴这些内容
+
+## 贡献
+
+见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+
+## 许可证
+
+[MIT](LICENSE)

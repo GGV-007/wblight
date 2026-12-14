@@ -2,7 +2,7 @@
 
 **一句话**：菜单栏上放一个加粗的 `W`，让你在干别的事的时候，一眼就能看出来 WorkBuddy 是在干活还是在闲着。
 
-- 版本：**V2.7**（2026-11-01）—— **菜单加「关于 WB小灯」区块**（版本 + 项目主页 + 问题反馈，交接单 JJ-2026-1101-01）；版本号统一收进源码顶部常量 `kAppVersion`，与 `Info.plist` 启动时比对告警。｜**V2.6**（2026-10-28）—— ①V2.5 修「**没活儿了灯还一直绿闪不灭**」（快照 ✳ 判定无时效）；②**真修「换完提示音重启会丢」**——app 的 Bundle ID 与 NSUserDefaults suite 名同名，macOS 直接忽略该 suite，偏好只在进程内存里、**从不落盘**（详见 0.9）。两次修复都在 **.app 真实环境**做过对照验证。V2.5（2026-10-28）—— 修「**没活儿了灯还一直绿闪不灭**」：V2.2 的「快照有 ✳ 任务就不灭灯」**没有时效**，任务被压缩续跑/异常中断后 WorkBuddy 会把条目永远留在 state=working，灯就永远闪。V2.5 给它加上与 transcript 防挂死相同的 **15 分钟时效**（条目 lastActivityAt 超 15 分钟没动静就当它停了）。自测升 **65 项**（新增 5 项时效用例）。V2.4（2026-10-27）—— 「退出WB小灯」补上**方框叉图标**（xmark.square，13pt；重启项的循环箭头 V1.3 之前就有，退出这个源码里一直漏写，这次落盘，与 Codex V1.4 同步）。V2.3（2026-10-27）—— 面板删掉「最近动作」整行（刚哥定：没意义）。（2026-10-27 修两 bug）—— ①面板首行乱码：分块读块头切在汉字中间时旧码整块按 Latin-1 硬解 → 全行乱码；改为丢 1~3 个残字节重解 UTF-8（`utf8FromChunk`，三处统一）。②**快照里有 ✳ 任务就强制工作中、绝不灭灯**（transcript 判定在回合间隙会误报闲置）。同时：首行格式统一「**当前任务：任务名**」、字号与 Codex 统一 **15**。V2.1：今日调用行上方加分隔线。V2.0：面板改版。V1.9：今日消耗已用累计差值+10 分钟。V1.8：更换提示音。
+- 版本：**V2.7**（2026-11-01）—— **菜单加「关于 WB小灯」区块**（版本 + 项目主页 + 问题反馈）；版本号统一收进源码顶部常量 `kAppVersion`，与 `Info.plist` 启动时比对告警。｜**V2.6**（2026-10-28）—— ①V2.5 修「**没活儿了灯还一直绿闪不灭**」（快照 ✳ 判定无时效）；②**真修「换完提示音重启会丢」**——app 的 Bundle ID 与 NSUserDefaults suite 名同名，macOS 直接忽略该 suite，偏好只在进程内存里、**从不落盘**（详见 0.9）。两次修复都在 **.app 真实环境**做过对照验证。V2.5（2026-10-28）—— 修「**没活儿了灯还一直绿闪不灭**」：V2.2 的「快照有 ✳ 任务就不灭灯」**没有时效**，任务被压缩续跑/异常中断后 WorkBuddy 会把条目永远留在 state=working，灯就永远闪。V2.5 给它加上与 transcript 防挂死相同的 **15 分钟时效**（条目 lastActivityAt 超 15 分钟没动静就当它停了）。自测升 **65 项**（新增 5 项时效用例）。V2.4（2026-10-27）—— 「退出WB小灯」补上**方框叉图标**（xmark.square，13pt；重启项的循环箭头 V1.3 之前就有，退出这个源码里一直漏写，这次落盘，与 Codex V1.4 同步）。V2.3（2026-10-27）—— 面板删掉「最近动作」整行（设计决定：没意义）。（2026-10-27 修两 bug）—— ①面板首行乱码：分块读块头切在汉字中间时旧码整块按 Latin-1 硬解 → 全行乱码；改为丢 1~3 个残字节重解 UTF-8（`utf8FromChunk`，三处统一）。②**快照里有 ✳ 任务就强制工作中、绝不灭灯**（transcript 判定在回合间隙会误报闲置）。同时：首行格式统一「**当前任务：任务名**」、字号与 Codex 统一 **15**。V2.1：今日调用行上方加分隔线。V2.0：面板改版。V1.9：今日消耗已用累计差值+10 分钟。V1.8：更换提示音。
 - 状态：**已修正并运行中**（bundle id `io.wblight.menubar`，通用二进制 arm64 + x86_64）
 - 开源：https://github.com/GGV-007/wblight ｜反馈：https://github.com/GGV-007/wblight/issues
 - 自测：**65 项全部 PASS**（含 7.75 块头切汉字解码、7.5 消耗、7.7 提示音落盘闭环）+ 真实 transcript 全量重放验证 + 关于菜单 16 项断言
@@ -29,7 +29,7 @@
 
 ## 0. V1.2 修了什么（重要）
 
-V1.1 有一个**致命误判**，是刚哥实测发现的：**深度思考时灯还是红的，而且活干完了绿灯不灭。**
+V1.1 有一个**致命误判**，是维护者实测发现的：**深度思考时灯还是红的，而且活干完了绿灯不灭。**
 
 ### 0.1 根因：`role` / `status` 字段的层级读错了
 
@@ -85,8 +85,8 @@ V1.2 换成读**会话事件日志**（transcript）：`~/.workbuddy/projects/<�
 |----|------|
 | 为什么用差值法 | 官方 `get-user-resource-summary` 只有周期累计（CycleUsedCapacity），没有按天明细；已探测 11 个疑似明细端点，全部 404 |
 | 基线 | 每天第一次拉到余额时记下当日基线，存 `~/Library/Application Support/WBLight/spent_day.txt`（格式 `YYYY-MM-DD 基线值`），跨重启持久化 |
-| 计算 | 今日消耗 = 当日基线 − 当前余额；**10 分钟节流重算一次**（`kSpentRefresh=1800`，不重要指标别太频繁，2026-10-25 刚哥定）；余额变大（充值/补发）不倒扣，宁少勿假 |
-| 颜色 | **数字红色**（与灯语红同色 1.0/0.30/0.28）；尾缀「（10 分钟更新）」**白字**（刚哥指定）；其余次要灰 |
+| 计算 | 今日消耗 = 当日基线 − 当前余额；**10 分钟节流重算一次**（`kSpentRefresh=1800`，不重要指标别太频繁，2026-10-25 设计决定）；余额变大（充值/补发）不倒扣，宁少勿假 |
+| 颜色 | **数字红色**（与灯语红同色 1.0/0.30/0.28）；尾缀「（10 分钟更新）」**白字**（设计决定）；其余次要灰 |
 | 格式 | <0.05 记 0；整数不带小数尾；否则留 1 位小数（纯函数 `formatSpent:`，自测覆盖） |
 | 边界（说实话） | **当天中途第一次记录的话，之前已耗的不算**（基线只能从第一次拉到数起算）；灯开机自启后，基线在登录时即建立，整天基本准。数字没到 0.05 就显示 0，基线没就绪显示 — |
 
@@ -122,22 +122,22 @@ V1.2 换成读**会话事件日志**（transcript）：`~/.workbuddy/projects/<�
 - 基线文件格式从两段升级为三段：`日期 余额 已用累计`（旧两段文件自动兼容，首次取数时补锚点）。
 - 去重同名的坑：`TotalCount: 21` 表示活动期间已发放 21 笔奖励，进一步说明"余额单调下降"这个假设根本不成立。
 
-**同时**：刷新间隔 30 → **10 分钟**（刚哥改），面板尾缀文案同步为「（10 分钟更新）」。
+**同时**：刷新间隔 30 → **10 分钟**（维护者改），面板尾缀文案同步为「（10 分钟更新）」。
 
 ---
 
-## 0.5 面板改版：任务行第一行绿字加大（V2.0，2026-10-26 刚哥指定）
+## 0.5 面板改版：任务行第一行绿字加大（V2.0，2026-10-26 设计决定）
 
 - **行序**：「当前任务」提到第一行（任务之下才是状态和动作，逻辑顺了）；「工作中·已忙」退到第二行。
 - **任务行**：整行绿字（systemGreen），13 半粗（比其他行大一号）。
 - **状态行**：与其他行同字号（11 常规）；文字白色（labelColor），**只有「已忙 3 分 12 秒」里的 3 和 12 两个数字绿色**；
   闲置/未运行时整行白字。忙闲灯语（菜单栏 W 的绿闪/红常亮）不变。
 - 实测（探针逐字符采样）：`工@W 作@W 中@W … 0@G 分 0@G 秒@W` ✅
-- **V2.1 补充**：「今日调用」行上方再加一条分隔线——上面三行是"现在状态"，下面两行是"今日统计"，隔开更清楚（刚哥指定）。
+- **V2.1 补充**：「今日调用」行上方再加一条分隔线——上面三行是"现在状态"，下面两行是"今日统计"，隔开更清楚（设计决定）。
 
 ---
 
-## 0.6 面板删掉「最近动作」整行（V2.3，2026-10-27 刚哥指定）
+## 0.6 面板删掉「最近动作」整行（V2.3，2026-10-27 设计决定）
 
 **一句话**：面板从三行变两行——「最近动作  xxxxx」这一行整个拿掉，只留「当前任务」+「工作中 · 已忙 X 分 X 秒」。
 
@@ -147,12 +147,12 @@ V1.2 换成读**会话事件日志**（transcript）：`~/.workbuddy/projects/<�
 | 保留 | `lastAction` 解析函数与自测用例 3（解析链路不能断，以后想加回来随时能加） |
 | 循环 | `for (NSTextField *f in @[self.taskField, self.statusField])` —— 两行 |
 
-> 刚哥原话：「这个最近动作，这个也不要了，没有意义啊，删掉它，这一行」。
+> 维护者原话：「这个最近动作，这个也不要了，没有意义啊，删掉它，这一行」。
 > 注意是**整行删**而不是留空：留空会在面板上留一道空白，高度不会自动收。
 
 ---
 
-## 0.10 V2.7：菜单加「关于 WB小灯」区块（2026-11-01，交接单 JJ-2026-1101-01）
+## 0.10 V2.7：菜单加「关于 WB小灯」区块（2026-11-01）
 
 **为什么**：两个小灯已开源到 GitHub，但应用内**没有任何署名与出处** → 用户不知道去哪看新版、去哪提问题。
 
@@ -160,7 +160,7 @@ V1.2 换成读**会话事件日志**（transcript）：`~/.workbuddy/projects/<�
 
 ```
 关于 WB小灯 ▸
-   版本 2.7                ← 纯显示，enabled=NO（灰＝不可点，符合刚哥定的视觉分层）
+   版本 2.7                ← 纯显示，enabled=NO（灰＝不可点，符合设计决定的视觉分层）
    打开项目主页 ↗          → https://github.com/GGV-007/wblight
    问题反馈 ↗              → https://github.com/GGV-007/wblight/issues
 ```
@@ -179,7 +179,7 @@ V1.2 换成读**会话事件日志**（transcript）：`~/.workbuddy/projects/<�
 
 ---
 
-## 0.8 修「没活儿了灯还一直绿闪」（V2.5，2026-10-28 刚哥实测）
+## 0.8 修「没活儿了灯还一直绿闪」（V2.5，2026-10-28 维护者实测）
 
 **一句话**：任务异常中断后，WorkBuddy 侧栏快照会**永远**留着一条 `state=working`；V2.2 的「有 ✳ 就不灭灯」没写时效，于是灯一直闪、不知道什么时候停。
 
@@ -383,7 +383,7 @@ static NSString *const kWorkBuddyBundleID = @"com.tencent.workbuddy.mac";
 static const NSTimeInterval kBusyWindow        = 20.0;   // 秒：心跳兜底窗口（仅当 transcript 读不到时生效）
 static const NSTimeInterval kMaxInFlight       = 900.0;  // 秒：回合在途的最长时效（15分钟防挂死）
 static const NSTimeInterval kPollInterval      = 1.0;    // 秒：状态巡检间隔
-static const NSTimeInterval kSpentRefresh      = 600.0;  // 秒：今日消耗 10 分钟刷一次（2026-10-26 刚哥改为 10 分钟）
+static const NSTimeInterval kSpentRefresh      = 600.0;  // 秒：今日消耗 10 分钟刷一次（2026-10-26 维护者改为 10 分钟）
 static const NSTimeInterval kMinSoundGap       = 1.2;    // 秒：完成提示音防抖间隔（避免连响）
 static const NSTimeInterval kBlinkInterval     = 0.55;   // 秒：忙碌时的闪烁半周期
 static const NSUInteger     kTailBytes         = 65536;  // 只读文件尾部这么多字节（避免全量读大日志）
@@ -391,7 +391,7 @@ static const NSUInteger     kTitleChunk        = 262144;  // 当前任务=ai-tit
 static const NSUInteger     kTitleScanCap      = 8388608; // ai-title 最多往回扫 8MB（防超长会话失控）
 static const NSTimeInterval kTaskRefresh       = 30.0;   // 当前任务 30 秒刷一次（独立于 1 秒忙闲巡检）
 
-// ---- 关于 / 开源署名（V2.7，交接单 JJ-2026-1101-01）----
+// ---- 关于 / 开源署名（V2.7）----
 // 版本号唯一来源：菜单「关于 WB小灯 → 版本 x.y」从这里读。
 // 升版时改这一处即可；同时记得 Info.plist 的 CFBundleShortVersionString / CFBundleVersion 要跟上
 // （启动时在 WBLIGHT_DEBUG=1 下会比对，不一致会打印告警）。
@@ -403,7 +403,7 @@ static NSString * const kIssuesURL  = @"https://github.com/GGV-007/wblight/issue
 @property (strong) NSStatusItem *item;
 @property (strong) NSMenu *menu;
 @property (strong) NSTimer *pollTimer, *blinkTimer;
-@property (strong) NSTextField *statusField, *taskField, *countField, *spentField;   // V2.3：最近动作行删除（刚哥定：没意义）
+@property (strong) NSTextField *statusField, *taskField, *countField, *spentField;   // V2.3：最近动作行删除（设计决定：没意义）
 @property (nonatomic) BOOL online, busy, blinkOn;
 @property (nonatomic) NSTimeInterval lastActivity, busySince;
 @property (copy)   NSString *lastAction;
@@ -809,14 +809,14 @@ static NSString * const kIssuesURL  = @"https://github.com/GGV-007/wblight/issue
 }
 
 // 当前任务 = 最新会话的 ai-title（WorkBuddy 侧栏「任务」清单里显示的那个名称，V1.5 三修）——
-// 刚哥指正：要的是任务名称，不是复述他的原话（复述那版会把压缩续跑指令当任务）。
+// 维护者指正：要的是任务名称，不是复述他的原话（复述那版会把压缩续跑指令当任务）。
 // 标题存在会话自己的 transcript 里的 ai-title 事件（aiTitle 字段），从后往前分块扫描
 // 取最后一个（标题可能中途改过）；预筛含 "aiTitle" 的行，绝大多数行不进 JSON 解析；
 // 块边界向老数据重叠 1KB，防行被切断漏检；最多回扫 8MB 兜底。
 // ---- UTF-8 分块读的统一兜底（V2.2 修乱码）----
 // 按字节读尾/分块时，块起点可能落在多字节字符中间，整块 initWithData:encoding:UTF8 会返回 nil。
 // 旧写法此时退化 Latin-1 硬解 —— Latin-1 对任何字节都"解得出"，于是整块中文变成
-// 'æ æå¨ç¼' 这种乱码（2026-10-26 刚哥发现）。正解：丢掉块头不完整的 1~3 个残字节再解 UTF-8；
+// 'æ æå¨ç¼' 这种乱码（2026-10-26 维护者发现）。正解：丢掉块头不完整的 1~3 个残字节再解 UTF-8；
 // 实在解不开就返回 nil，让调用方跳过这一块，绝不按 Latin-1 硬解。
 - (NSString *)utf8FromChunk:(NSData *)d {
     NSString *t = [[NSString alloc] initWithData:d encoding:NSUTF8StringEncoding];
@@ -894,10 +894,10 @@ static NSString * const kIssuesURL  = @"https://github.com/GGV-007/wblight/issue
 
 // 侧栏快照：~/.workbuddy/*/sidebar-list-snapshot.json 取 mtime 最新的（用户目录名不写死）
 // 侧栏快照里有没有「正在跑」的任务（state==working 且 kind==task）——
-// 有就强制工作中，绝不灭灯（V2.2，2026-10-27 刚哥定：有任务就不能灭灯）。
+// 有就强制工作中，绝不灭灯（V2.2，2026-10-27 设计决定：有任务就不能灭灯）。
 // transcript 判定在回合间隙/压缩续跑时会误报闲置，快照的 ✳ 才是 WorkBuddy 界面同源的事实。
 // 纯函数：单条 working 条目还算不算「正在跑」（V2.5 加时效，便于自测）
-// V2.5 起因（2026-10-28 刚哥实测）：任务被压缩续跑/异常中断后，WorkBuddy 会把条目永远留在
+// V2.5 起因（2026-10-28 维护者实测）：任务被压缩续跑/异常中断后，WorkBuddy 会把条目永远留在
 // state=working，V2.2 的"有 ✳ 就不灭灯"没有时效 → 没活儿了灯还一直绿闪，不知道什么时候停。
 // 修法：条目 lastActivityAt（毫秒）超过 kMaxInFlight（15 分钟，与 transcript 防挂死同参数）
 // 没动静就当它停了；lastActivityAt 缺失时退回快照文件 mtime 兜底。
@@ -1161,7 +1161,7 @@ static NSString * const kIssuesURL  = @"https://github.com/GGV-007/wblight/issue
                            inFlight:self.inFlight inFlightSince:self.inFlightSince
                       hasTranscript:self.hasTranscript
                                now:now window:kBusyWindow]
-             || [self snapshotHasWorkingTask];   // V2.2：快照里有 ✳ 任务就不灭灯（刚哥定）
+             || [self snapshotHasWorkingTask];   // V2.2：快照里有 ✳ 任务就不灭灯（设计决定）
     if (self.busy && !wasBusy) self.busySince = now;         // 记下"这次忙了多久"
     if (!self.busy) self.busySince = 0;
     if (wasBusy && !self.busy) [self playCompletionSound];   // 绿 → 红：活干完了，叮一声（V1.8）
@@ -1256,7 +1256,7 @@ static NSString * const kIssuesURL  = @"https://github.com/GGV-007/wblight/issue
 }
 
 - (void)renderMenu {
-    // 状态行（第二行，V2.0）：文字白色、与其他行同字号；只有「已忙」时长的两个数字绿色（2026-10-26 刚哥指定）
+    // 状态行（第二行，V2.0）：文字白色、与其他行同字号；只有「已忙」时长的两个数字绿色（2026-10-26 设计决定）
     if (!self.online || !self.busy) {
         NSString *st = self.online ? @"闲置中" : @"WorkBuddy 未运行";
         self.statusField.attributedStringValue = [self text:st color:[NSColor labelColor] size:11 bold:NO];
@@ -1275,11 +1275,11 @@ static NSString * const kIssuesURL  = @"https://github.com/GGV-007/wblight/issue
                     range:NSMakeRange(pre.length + ms.length + mid1.length, ss.length)];
         self.statusField.attributedStringValue = sa;
     }
-    // 任务行（第一行，V2.0）：整行绿字、大一号（13 半粗）（2026-10-26 刚哥指定）
+    // 任务行（第一行，V2.0）：整行绿字、大一号（13 半粗）（2026-10-26 设计决定）
     NSString *task = self.currentTask.length ? self.currentTask : @"—";
     self.taskField.attributedStringValue = [self text:[NSString stringWithFormat:@"当前任务：%@", task]
                                                 color:[NSColor systemGreenColor] size:15 bold:YES];
-    // 今日调用（V1.6）：次数数字染绿（2026-10-26 刚哥指定），其余保持次要灰、不变色
+    // 今日调用（V1.6）：次数数字染绿（2026-10-26 设计决定），其余保持次要灰、不变色
     {
         NSString *cPre = @"今日调用  ", *cMid = @" 次   ·   活动于 ", *ago = [self agoText:self.lastActivity];
         NSMutableAttributedString *ca = [[NSMutableAttributedString alloc]
@@ -1292,8 +1292,8 @@ static NSString * const kIssuesURL  = @"https://github.com/GGV-007/wblight/issue
                    range:NSMakeRange(cPre.length, [NSString stringWithFormat:@"%ld", (long)self.todayCalls].length)];
         self.countField.attributedStringValue = ca;
     }
-    // 今日消耗（V1.9）：已用累计差值，10 分钟刷一次（2026-10-26 刚哥改为 10 分钟）；数字红色，
-    // 尾缀「（10 分钟更新）」白色小字提示刷新节奏（刚哥指定），其余保持次要灰
+    // 今日消耗（V1.9）：已用累计差值，10 分钟刷一次（2026-10-26 维护者改为 10 分钟）；数字红色，
+    // 尾缀「（10 分钟更新）」白色小字提示刷新节奏（设计决定），其余保持次要灰
     NSString *spent = @"—";
     if (self.spentBaselineValid && [self.spentDayKey isEqualToString:[self todayKey]])
         spent = [Delegate formatSpent:self.todaySpent];
@@ -1319,14 +1319,14 @@ static NSString * const kIssuesURL  = @"https://github.com/GGV-007/wblight/issue
     self.menu.autoenablesItems = NO;
     self.menu.delegate = self;
 
-    self.statusField = [self makeField:11 bold:NO];    // V2.0：与其他行同字号（刚哥指定）
-        self.taskField   = [self makeField:15 bold:YES];   // V2.2：与 Codex小灯 统一 15 号（按大的统一，刚哥指定）
+    self.statusField = [self makeField:11 bold:NO];    // V2.0：与其他行同字号（设计决定）
+        self.taskField   = [self makeField:15 bold:YES];   // V2.2：与 Codex小灯 统一 15 号（按大的统一，设计决定）
     self.taskField.frame = NSMakeRect(14, 1, 286, 19);   // 15 号字需要更高，防截字
     self.countField  = [self makeField:11 bold:NO];
     self.spentField  = [self makeField:11 bold:NO];
     for (NSTextField *f in @[self.taskField, self.statusField])   // V2.3：任务、状态两行（最近动作行已删）
         [self.menu addItem:[self rowForField:f]];
-    [self.menu addItem:[NSMenuItem separatorItem]];   // V2.0：把「今日调用/今日消耗」两个统计行隔开（2026-10-26 刚哥指定）
+    [self.menu addItem:[NSMenuItem separatorItem]];   // V2.0：把「今日调用/今日消耗」两个统计行隔开（2026-10-26 设计决定）
     for (NSTextField *f in @[self.countField, self.spentField])
         [self.menu addItem:[self rowForField:f]];
 
@@ -1335,7 +1335,7 @@ static NSString * const kIssuesURL  = @"https://github.com/GGV-007/wblight/issue
     open.target = self;
     [self.menu addItem:open];
 
-    // ---- 更换提示音（V1.8，整套移植自 Codex小灯：开关 + 音源分组 + 试听；刚哥指定放在「打开 WorkBuddy」下面）----
+    // ---- 更换提示音（V1.8，整套移植自 Codex小灯：开关 + 音源分组 + 试听；设计决定放在「打开 WorkBuddy」下面）----
     NSMenuItem *soundRoot = [[NSMenuItem alloc] initWithTitle:@"更换提示音" action:nil keyEquivalent:@""];
     NSMenu *soundMenu = [[NSMenu alloc] initWithTitle:@"更换提示音"];
 
@@ -1375,7 +1375,7 @@ static NSString * const kIssuesURL  = @"https://github.com/GGV-007/wblight/issue
     [self.menu addItem:soundRoot];
     [self refreshSoundMenuItems];
 
-    // ---- 关于（V2.7，交接单 JJ-2026-1101-01）：版本号 + 项目主页 + 问题反馈 ----
+    // ---- 关于（V2.7）：版本号 + 项目主页 + 问题反馈 ----
     // 目的：应用内留出处。用户看到新版本 → 点链接去 Releases 下载 → 形成升级闭环。
     // 结构与 Codex小灯 版完全一致（版本行不可点＝灰；两个外链＝亮白可点）。
     NSMenuItem *aboutRoot = [[NSMenuItem alloc] initWithTitle:@"关于 WB小灯" action:nil keyEquivalent:@""];
@@ -1408,7 +1408,7 @@ static NSString * const kIssuesURL  = @"https://github.com/GGV-007/wblight/issue
     [self.menu addItem:[NSMenuItem separatorItem]];
     NSMenuItem *restart = [[NSMenuItem alloc] initWithTitle:@"重启 WB 小灯" action:@selector(restartApp:) keyEquivalent:@""];
     restart.target = self;
-    // 左侧配一个「循环箭头」图标：既填充空档，又和「退出」的图标位对齐（2026-10-25 刚哥指定）
+    // 左侧配一个「循环箭头」图标：既填充空档，又和「退出」的图标位对齐（2026-10-25 设计决定）
     NSImage *sym = [NSImage imageWithSystemSymbolName:@"arrow.triangle.2.circlepath"
                                accessibilityDescription:@"重启"];
     if (sym) {
@@ -1416,8 +1416,8 @@ static NSString * const kIssuesURL  = @"https://github.com/GGV-007/wblight/issue
             [NSImageSymbolConfiguration configurationWithPointSize:13 weight:NSFontWeightMedium]];
     }
     [self.menu addItem:restart];
-    NSMenuItem *quit = [[NSMenuItem alloc] initWithTitle:@"退出WB小灯" action:@selector(terminate:) keyEquivalent:@"q"];   // V1.7：原名「退出」太泛（2026-10-26 刚哥指定）
-    // V2.4：退出补上「方框叉」图标（xmark.square）——截图里一直想要的样子，但源码里从没写过，这次落盘（2026-10-27 刚哥指定）
+    NSMenuItem *quit = [[NSMenuItem alloc] initWithTitle:@"退出WB小灯" action:@selector(terminate:) keyEquivalent:@"q"];   // V1.7：原名「退出」太泛（2026-10-26 设计决定）
+    // V2.4：退出补上「方框叉」图标（xmark.square）——截图里一直想要的样子，但源码里从没写过，这次落盘（2026-10-27 设计决定）
     NSImage *quitSym = [NSImage imageWithSystemSymbolName:@"xmark.square"
                                    accessibilityDescription:@"退出"];
     if (quitSym) {
@@ -1461,7 +1461,7 @@ static NSString * const kIssuesURL  = @"https://github.com/GGV-007/wblight/issue
                                             completionHandler:nil];
 }
 
-// V2.7（交接单 JJ-2026-1101-01）：「关于」里的两个外链，系统默认浏览器打开
+// V2.7：「关于」里的两个外链，系统默认浏览器打开
 - (void)openAboutLink:(id)sender {
     id obj = [sender respondsToSelector:@selector(representedObject)] ? [sender representedObject] : nil;
     NSString *u = [obj isKindOfClass:[NSString class]] ? (NSString *)obj : nil;
@@ -1677,7 +1677,7 @@ static NSString * const kIssuesURL  = @"https://github.com/GGV-007/wblight/issue
 // ================= 启动 =================
 
 - (void)applicationDidFinishLaunching:(NSNotification *)n {
-    // V2.7（交接单 JJ-2026-1101-01）：版本常量与 Info.plist 对不上时告警，
+    // V2.7：版本常量与 Info.plist 对不上时告警，
     // 防止「改了源码忘了升 plist」或反过来——只在调试模式下打印，正常启动静默。
     if (getenv("WBLIGHT_DEBUG")) {
         NSString *pv = [[NSBundle mainBundle]
@@ -2159,7 +2159,7 @@ open /Applications/WB小灯.app
 ./WBLight --replay
 ```
 
-它会**读你真实的整个 transcript（上千行）**，用同一套判定逻辑逐行重算，输出统计和最近 16 次灯色翻转。实测输出（刚哥本机，2017 行）：
+它会**读你真实的整个 transcript（上千行）**，用同一套判定逻辑逐行重算，输出统计和最近 16 次灯色翻转。实测输出（维护者本机，2017 行）：
 
 ```
 重放文件：~/.workbuddy/projects/<项目>/<会话id>.jsonl
@@ -2311,7 +2311,7 @@ PASS  能定位 WorkBuddy 的 app 位置（菜单「打开 WorkBuddy」用）  (
 
 ## 7.1 V1.2 排查路线（留个记录，下次别再走弯路）
 
-刚哥反馈：「深度思考时灯还是红的，而且干完活绿灯不灭」。排查顺序：
+维护者反馈：「深度思考时灯还是红的，而且干完活绿灯不灭」。排查顺序：
 
 1. **先怀疑心跳太旧** → 把窗口从 60 秒收紧 → **没用**（因为思考时压根没有审计日志写入）
 2. **试 CPU 信号** → 读 `proc_pid_rusage` 拿 19 个 WorkBuddy 进程的 CPU 时间 → **全部静默**，增量 < 0.01s/s → **此路不通，推理在云端**
